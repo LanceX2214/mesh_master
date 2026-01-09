@@ -1,0 +1,6 @@
+.venv/
+backend/vector_db/
+backend/knowledge_base/*.pdf
+backend/uvicorn.log
+__pycache__/
+*.pyc

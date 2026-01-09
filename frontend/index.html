@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>master HENRY LU's MeshMaster RAG Demo</title>
+    <style>
+      body {
+        font-family: "Noto Serif", "Times New Roman", serif;
+        margin: 24px;
+        line-height: 1.5;
+      }
+      textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 10px;
+        font-size: 16px;
+      }
+      button {
+        margin-top: 12px;
+        padding: 10px 16px;
+        font-size: 16px;
+      }
+      .section {
+        margin-top: 20px;
+      }
+      .sources li {
+        margin-bottom: 6px;
+      }
+      .status {
+        margin-top: 10px;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>MeshMaster RAG Demo</h1>
+    <p>输入工程问题，查看 RAG 回答与引用来源。</p>
+
+    <textarea id="question" placeholder="请输入问题..."></textarea>
+    <br />
+    <button id="submit">提交</button>
+    <div class="status" id="status"></div>
+
+    <div class="section">
+      <h2>Answer</h2>
+      <div id="answer"></div>
+    </div>
+
+    <div class="section">
+      <h2>Sources</h2>
+      <ul id="sources" class="sources"></ul>
+    </div>
+
+    <script>
+      const submitBtn = document.getElementById("submit");
+      const statusEl = document.getElementById("status");
+      const answerEl = document.getElementById("answer");
+      const sourcesEl = document.getElementById("sources");
+      const questionEl = document.getElementById("question");
+
+      function setStatus(message) {
+        statusEl.textContent = message;
+      }
+
+      function renderSources(sources) {
+        sourcesEl.innerHTML = "";
+        sources.forEach((source) => {
+          const li = document.createElement("li");
+          li.textContent = source;
+          sourcesEl.appendChild(li);
+        });
+      }
+
+      submitBtn.addEventListener("click", async () => {
+        const question = questionEl.value.trim();
+        if (!question) {
+          setStatus("请输入问题。");
+          return;
+        }
+
+        setStatus("正在查询...");
+        answerEl.textContent = "";
+        sourcesEl.innerHTML = "";
+
+        try {
+          const response = await fetch("http://localhost:8000/query", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ question }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          answerEl.textContent = data.answer || "";
+          renderSources(data.sources || []);
+          setStatus("完成。");
+        } catch (error) {
+          setStatus(`请求失败：${error.message}`);
+        }
+      });
+    </script>
+  </body>
+</html>
