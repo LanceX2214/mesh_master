@@ -12,7 +12,7 @@ Quick start
    - `pip install -r backend/requirements.txt`
 2) Set DashScope key
    - `export DASHSCOPE_API_KEY=your_key`
-3) Put PDFs into `backend/knowledge_base/`
+3) Put TXTs into `backend/knowledge_base/`
 4) Ingest the docs
    - `python backend/ingest_data.py`
 5) Start API
